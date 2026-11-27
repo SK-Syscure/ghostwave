@@ -16,7 +16,6 @@ enum MenuItem
 
 // ============================================================
 // GHOSTWAVE LOGO
-// Replace this placeholder with your generated skull bitmap.
 // ============================================================
 
 // 80x100, 1bpp, MSB-first, row-major (1000 bytes)
