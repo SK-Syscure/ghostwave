@@ -1,0 +1,89 @@
+================================================================
+Ghostwave - Project Log
+================================================================
+Date        : 2026-11-27
+Session     : 08
+Covers      : 2026-10-11 to 2026-11-27
+================================================================
+
+Team
+----------------------------------------------------------------
+Hazem     --  RF Scanner, Display & UI, hardware investigation
+Friend    --  hardware debugging, logic analyzer
+              -- two-person session
+
+SESSION FOCUS
+----------------------------------------------------------------
+- Tested all three CC1101 modules on hand.
+- Used a logic analyzer to check SPI traffic and sort out which
+  modules were faulty.
+- Got SPI communication with the CC1101 working for the first
+  time after roughly two months of failures.
+
+ACHIEVEMENTS
+----------------------------------------------------------------
+
+1. First working SPI link to the CC1101
+  - The module now responds over SPI, the first time this has
+    happened on this project.
+  - Confirmed with the logic analyzer, which shows the four SPI
+    lines (CSN, SCK, MOSI, MISO) together.
+
+2. Module triage
+  - 3 CC1101 modules tested.
+  - 2 modules faulty.
+  - 1 module responding over SPI.
+
+CC1101 INVESTIGATION (RESOLVED)
+----------------------------------------------------------------
+Background
+  - SPI failures had been open for about two months.
+  - Earlier sessions ruled out library and software causes, and
+    the first module was suspected faulty (bent pins on arrival).
+
+Method
+  - Logic analyzer on all four SPI lines during register reads.
+  - Compared the traffic from each module against the working one.
+
+Result
+  - Two modules failed to respond on SPI under the same wiring
+    and code that worked on the third.
+  - SPI communication established on the working module.
+
+Lessons
+  - Logic analyzer captures show timing and protocol behavior that
+    voltage readings cannot.
+  - Swap one variable at a time: if the module changes and the
+    behavior changes, the module is the cause.
+  - Do not give up on a long-running issue before a timing-level
+    check has been done.
+  - A shared second pair of eyes helped.
+
+OPEN ITEMS
+----------------------------------------------------------------
+Next session
+  - Confirm the working module's configuration and read back
+    chip status and version registers.
+  - Re-check the wiring and bus on the working module before
+    building on it.
+  - Decide which faulty modules to discard or return.
+  - Resume the RSSI spectrum analyzer work on the CC1101.
+
+RESULT
+----------------------------------------------------------------
+CC1101 SPI communication:                WORKING (1 module)
+Faulty CC1101 modules:                   2 identified
+Waterfall view, HOLD, cursor, peak nav:  WORKING (from session 07)
+BLE jammer mode:                         SCHEDULED FOR REMOVAL
+nRF24 transmit experiments:              PAUSED
+Shared radio helper:                     NOT STARTED
+
+STATUS
+----------------------------------------------------------------
+Hardware: CC1101 unblocked. One working module, two confirmed faulty.
+Direction: receive-only spectrum analysis, now on the CC1101.
+
+================================================================
+SESSION STATUS : CC1101 SPI WORKING - MODULE TRIAGE DONE
+                 NEXT: VERIFY WORKING MODULE, RESUME RSSI WORK
+================================================================
