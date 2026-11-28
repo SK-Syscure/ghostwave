@@ -37,7 +37,7 @@ void paintBackground(int x, int y0, int y1)
 {
     if (y1 < y0) return;
 
-    tft.drawFastVLine(x, y0, y1 - y0 + 1, TFT_WHITE);
+    tft.drawFastVLine(x, y0, y1 - y0 + 1, ST77XX_WHITE);
 
     if (((x - GRAPH_LEFT) & 3) < 2)   // 2 on, 2 off dash pattern
     {
@@ -99,7 +99,7 @@ void paintAllBars()
     {
         int h  = heightRows(activity[ch]);
         int pk = peakRows(peak[ch]);
-        uint16_t col = (h > 0) ? activityColor(activity[ch]) : TFT_WHITE;
+        uint16_t col = (h > 0) ? activityColor(activity[ch]) : ST77XX_WHITE;
 
         paintColumn(ch, h, col, pk);
 

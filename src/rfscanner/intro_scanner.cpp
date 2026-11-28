@@ -58,7 +58,7 @@ const uint8_t skull[] PROGMEM = {
   0x00, 0x00, 0x00, 0x00, 0x00
 };
 
-void introAnimation(TFT_eSPI& tft)
+void introAnimation(Adafruit_ST7735& tft)
 {
     const int SCREEN_W = 160;
 
@@ -72,15 +72,21 @@ void introAnimation(TFT_eSPI& tft)
     const int barY      = 104;
     const int pctY      = 116;
 
-    tft.fillScreen(TFT_WHITE);
+    tft.fillScreen(ST77XX_WHITE);
 
     tft.setTextSize(1);
-    tft.setTextColor(TFT_BLACK, TFT_WHITE);
-    tft.drawCentreString("RF SCANNER", SCREEN_W / 2, titleY, 1);
+    tft.setTextColor(ST77XX_BLACK, ST77XX_WHITE);
+    {
+        int16_t x1, y1;
+        uint16_t w, h;
+        tft.getTextBounds("RF SCANNER", 0, 0, &x1, &y1, &w, &h);
+        tft.setCursor((SCREEN_W - w) / 2, titleY);
+        tft.print("RF SCANNER");
+    }
 
     delay(400);
 
-    tft.drawBitmap(skullX, skullY, skull, SKULL_W, SKULL_H, TFT_BLACK);
+    tft.drawBitmap(skullX, skullY, skull, SKULL_W, SKULL_H, ST77XX_BLACK);
 
     delay(400);
 
@@ -88,24 +94,31 @@ void introAnimation(TFT_eSPI& tft)
     {
         int filledWidth = (barWidth * progress) / 100;
 
-        tft.fillRect(barX, barY, barWidth, barHeight, TFT_WHITE);
-        tft.drawRect(barX - 1, barY - 1, barWidth + 2, barHeight + 2, TFT_BLACK);
-        tft.fillRect(barX, barY, filledWidth, barHeight, TFT_BLACK);
+        tft.fillRect(barX, barY, barWidth, barHeight, ST77XX_WHITE);
+        tft.drawRect(barX - 1, barY - 1, barWidth + 2, barHeight + 2, ST77XX_BLACK);
+        tft.fillRect(barX, barY, filledWidth, barHeight, ST77XX_BLACK);
 
-        tft.fillRect(SCREEN_W / 2 - 20, pctY, 40, 10, TFT_WHITE);
-        tft.setTextColor(TFT_BLACK, TFT_WHITE);
-        tft.drawCentreString(String(progress) + "%", SCREEN_W / 2, pctY, 1);
+        tft.fillRect(SCREEN_W / 2 - 20, pctY, 40, 10, ST77XX_WHITE);
+        tft.setTextColor(ST77XX_BLACK, ST77XX_WHITE);
+        {
+            String pct = String(progress) + "%";
+            int16_t x1, y1;
+            uint16_t w, h;
+            tft.getTextBounds(pct.c_str(), 0, 0, &x1, &y1, &w, &h);
+            tft.setCursor((SCREEN_W - w) / 2, pctY);
+            tft.print(pct);
+        }
 
         delay(70);
     }
 
-    tft.fillRect(skullX, skullY, SKULL_W, SKULL_H, TFT_WHITE);
-    tft.drawBitmap(skullX, skullY, skull, SKULL_W, SKULL_H, TFT_CYAN);
+    tft.fillRect(skullX, skullY, SKULL_W, SKULL_H, ST77XX_WHITE);
+    tft.drawBitmap(skullX, skullY, skull, SKULL_W, SKULL_H, ST77XX_CYAN);
     delay(120);
 
-    tft.fillRect(skullX, skullY, SKULL_W, SKULL_H, TFT_WHITE);
-    tft.drawBitmap(skullX, skullY, skull, SKULL_W, SKULL_H, TFT_BLACK);
+    tft.fillRect(skullX, skullY, SKULL_W, SKULL_H, ST77XX_WHITE);
+    tft.drawBitmap(skullX, skullY, skull, SKULL_W, SKULL_H, ST77XX_BLACK);
     delay(300);
 
-    tft.fillScreen(TFT_WHITE);
+    tft.fillScreen(ST77XX_WHITE);
 }

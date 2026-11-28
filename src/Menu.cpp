@@ -1,16 +1,22 @@
 #include "Menu.h"
 
 #include <Arduino.h>
-#include <TFT_eSPI.h>
+#include <SPI.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_ST7735.h>
 
-#define BUTTON_PIN 32
+#define BUTTON_PIN 5
 
-TFT_eSPI menuTft = TFT_eSPI();
+#define TFT_CS 10
+#define TFT_DC 9
+#define TFT_RST 8
+
+Adafruit_ST7735 menuTft = Adafruit_ST7735(&SPI, TFT_CS, TFT_DC, TFT_RST);
 
 enum MenuItem
 {
     MENU_RF_SCANNER = 0,
-    MENU_BLE_MODE,
+    // MENU_SUBGHZ and MENU_IR to be added later
     MENU_COUNT
 };
 
@@ -145,9 +151,9 @@ void waitForButtonRelease()
 
 void drawBootScreen()
 {
-    menuTft.fillScreen(TFT_WHITE);
+    menuTft.fillScreen(ST77XX_WHITE);
 
-    menuTft.setTextColor(TFT_BLACK, TFT_WHITE);
+    menuTft.setTextColor(ST77XX_BLACK, ST77XX_WHITE);
     menuTft.setTextSize(1);
 
     // --------------------------------------------------------
@@ -157,7 +163,7 @@ void drawBootScreen()
     menuTft.setCursor(42, 5);
     menuTft.print("GHOSTWAVE");
 
-    menuTft.drawLine(10, 18, 150, 18, TFT_BLACK);
+    menuTft.drawLine(10, 18, 150, 18, ST77XX_BLACK);
 
     // --------------------------------------------------------
     // Logo
@@ -171,8 +177,7 @@ void drawBootScreen()
         ghostwavelogo,
         80,     // width
         90,     // height
-        TFT_BLACK,
-        TFT_WHITE
+        ST77XX_BLACK
     );
 
     // --------------------------------------------------------
@@ -189,7 +194,7 @@ void drawBootScreen()
         barY,
         barWidth,
         barHeight,
-        TFT_BLACK
+        ST77XX_BLACK
     );
 
     // Slower loading animation
@@ -202,7 +207,7 @@ void drawBootScreen()
             barY + 1,
             fillWidth,
             barHeight - 2,
-            TFT_BLACK
+            ST77XX_BLACK
         );
 
         delay(75);
@@ -215,15 +220,15 @@ void drawBootScreen()
 
 void drawMenu(int selected)
 {
-    menuTft.fillScreen(TFT_WHITE);
+    menuTft.fillScreen(ST77XX_WHITE);
 
-    menuTft.setTextColor(TFT_BLACK, TFT_WHITE);
+    menuTft.setTextColor(ST77XX_BLACK, ST77XX_WHITE);
     menuTft.setTextSize(1);
 
     menuTft.setCursor(42, 8);
     menuTft.print("GHOSTWAVE");
 
-    menuTft.drawLine(10, 20, 118, 20, TFT_BLACK);
+    menuTft.drawLine(10, 20, 118, 20, ST77XX_BLACK);
 
     // RF Scanner
     menuTft.setCursor(20, 38);
@@ -235,18 +240,6 @@ void drawMenu(int selected)
     else
     {
         menuTft.print("  RF SCANNER");
-    }
-
-    // BLE Mode
-    menuTft.setCursor(20, 58);
-
-    if (selected == MENU_BLE_MODE)
-    {
-        menuTft.print("> BLE MODE");
-    }
-    else
-    {
-        menuTft.print("  BLE MODE");
     }
 
     menuTft.setCursor(20, 90);
@@ -264,14 +257,15 @@ void menuSetup()
 {
     pinMode(BUTTON_PIN, INPUT_PULLUP);
 
-    menuTft.init();
+    menuTft.initR(INITR_BLACKTAB);
+    menuTft.invertDisplay(true);
     menuTft.setRotation(1);
 
     // Boot animation
     drawBootScreen();
 
     // Then show the menu
-    menuTft.fillScreen(TFT_WHITE);
+    menuTft.fillScreen(ST77XX_WHITE);
 }
 
 // ============================================================

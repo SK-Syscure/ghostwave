@@ -53,7 +53,7 @@ void runSweep()
         {
             int h  = heightRows(activity[ch]);
             int pk = peakRows(peak[ch]);
-            uint16_t col = (h > 0) ? activityColor(activity[ch]) : TFT_WHITE;
+            uint16_t col = (h > 0) ? activityColor(activity[ch]) : ST77XX_WHITE;
 
             if (h != dispH[ch] || pk != dispPk[ch] || col != dispCol[ch])
             {

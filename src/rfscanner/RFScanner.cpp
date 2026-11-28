@@ -16,14 +16,14 @@
 
 // ---------------- Global state definitions ----------------
 // These match the extern declarations in scan_state.h. tft must be
-// constructed before wfSprite, which holds a pointer to it.
+// constructed before wfBuffer, which holds the waterfall history pixels.
 
-TFT_eSPI tft = TFT_eSPI();
+Adafruit_ST7735 tft = Adafruit_ST7735(&SPI, TFT_CS, TFT_DC, TFT_RST);
 
 RF24 scannerRadio(CE_PIN, CS_PIN);
 
-Button btnHold;      // GPIO32: HOLD / exit
-Button btnView;      // GPIO33: switch screens
+Button btnHold;      // GPIO5: HOLD / exit
+Button btnView;      // GPIO6: switch screens
 
 ScanState scanState = RUN_STATE;
 ViewMode viewMode = VIEW_BARS;
@@ -40,7 +40,7 @@ float    sweepRate        = 0.0f;
 uint32_t rateWindowStart  = 0;
 uint32_t sweepsInWindow   = 0;
 
-TFT_eSprite wfSprite = TFT_eSprite(&tft);   // waterfall history, ~22 KB
+uint16_t wfBuffer[WF_W * WF_H] = {};   // waterfall history, ~22 KB
 bool wfReady = false;
 
 // ---------------- Public API ----------------
@@ -48,17 +48,25 @@ void rfScannerSetup()
 {
     Serial.begin(115200);
 
-    btnHold.pin = BUTTON_PIN;   // GPIO32
-    btnView.pin = 33;           // GPIO33
+    btnHold.pin = BUTTON_PIN;   // GPIO5
+    btnView.pin = VIEW_BUTTON_PIN;   // GPIO6
 
-    pinMode(BUTTON_PIN, INPUT_PULLUP);   // GPIO32
-    pinMode(btnView.pin, INPUT_PULLUP);  // GPIO33
+    pinMode(BUTTON_PIN, INPUT_PULLUP);   // GPIO5
+    pinMode(btnView.pin, INPUT_PULLUP);  // GPIO6
+
+    // Both devices share the default SPI bus. Hold both CS lines HIGH so
+    // neither device responds while we configure the bus on non-default
+    // pins (SCK=12, MOSI=11, MISO=13).
+    digitalWrite(TFT_CS, HIGH);
+    digitalWrite(CS_PIN, HIGH);
+    SPI.begin(12, 13, 11);
 
     scannerRadio.powerDown();
     delay(10);
 
-    // Initialize nRF24 first
-    if (!scannerRadio.begin())
+    // Initialize nRF24 first with the pin-bound bus (avoids the no-arg
+    // begin() which would reset SPI to default pins).
+    if (!scannerRadio.begin(&SPI, CE_PIN, CS_PIN))
     {
         Serial.println("nRF24 initialization failed!");
 
@@ -79,14 +87,19 @@ void rfScannerSetup()
 
     Serial.println("nRF24 initialized!");
 
-    scannerRadio.printDetails();
+    //scannerRadio.printDetails(); 
 
     scannerRadio.startListening();
 
     // Initialize TFT after the radio
-    tft.init();
+    tft.initR(INITR_BLACKTAB);
+    tft.invertDisplay(true);
     tft.setRotation(1);
-    tft.fillScreen(TFT_WHITE);
+    tft.fillScreen(ST77XX_WHITE);
+
+    // Defensive: re-assert our SPI pins in case initR() re-began the bus
+    // with default pins.
+    SPI.begin(12, 13, 11);
 
     introAnimation(tft);   // intro: TODO, not yet split
 
@@ -98,7 +111,7 @@ void rfScannerSetup()
         peak[ch]     = 0.0f;
         dispH[ch]    = 0;
         dispPk[ch]   = 0;
-        dispCol[ch]  = TFT_WHITE;
+        dispCol[ch]  = ST77XX_WHITE;
     }
 
     viewMode        = VIEW_BARS;

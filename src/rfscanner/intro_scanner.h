@@ -1,9 +1,9 @@
 #ifndef INTRO_SCANNER_H
 #define INTRO_SCANNER_H
 
-#include <TFT_eSPI.h>
+#include <Adafruit_ST7735.h>
 
 // Plays the boot animation. Takes the display as a parameter.
-void introAnimation(TFT_eSPI& tft);
+void introAnimation(Adafruit_ST7735& tft);
 
 #endif

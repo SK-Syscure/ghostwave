@@ -3,7 +3,9 @@
 
 #include <stdint.h>
 #include <RF24.h>
-#include <TFT_eSPI.h>
+#include <SPI.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_ST7735.h>
 
 // ---------------- Scan / timing constants ----------------
 const int      NUM_CHANNELS    = 126;
@@ -17,8 +19,13 @@ const uint32_t RATE_WINDOW_MS  = 1000;    // window for sweeps/s
 
 // ---------------- Pins ----------------
 #define CE_PIN 4
-#define CS_PIN 25
-#define BUTTON_PIN 32   // GPIO32: HOLD / exit
+#define CS_PIN 14                       // NRF24 CSN on shared SPI bus
+#define BUTTON_PIN 5                    // GPIO5: HOLD / exit
+#define VIEW_BUTTON_PIN 6               // GPIO6: view switch
+
+#define TFT_CS 10
+#define TFT_DC 9
+#define TFT_RST 8
 
 // ---------------- Layout constants ----------------
 const int FRAME_LEFT    = 15;
@@ -52,7 +59,7 @@ const int GRID_ROW_75 = INNER_BOTTOM - (INNER_H * 75) / 100;
 // Colors (RGB565)
 const uint16_t GRID_COLOR   = 0xCE59;                 // light gray
 const uint16_t PEAK_COLOR   = 0x4208;                 // dark gray
-const uint16_t CURSOR_COLOR = TFT_BLACK;
+const uint16_t CURSOR_COLOR = ST77XX_BLACK;
 
 const int          WIFI_CENTERS[3] = { 12, 37, 62 };  // nRF channels for Wi-Fi 1/6/11
 const char* const  WIFI_LABELS[3]  = { "1", "6", "11" };
@@ -78,7 +85,7 @@ enum ViewMode { VIEW_BARS, VIEW_WATERFALL };
 // ---------------- Shared state ----------------
 // These are defined exactly once in RFScanner.cpp.
 // Everything else in the package reads them through these externs.
-extern TFT_eSPI tft;
+extern Adafruit_ST7735 tft;
 extern RF24 scannerRadio;
 extern Button btnHold;
 extern Button btnView;
@@ -94,7 +101,7 @@ extern char     prevStatus[24];
 extern float    sweepRate;
 extern uint32_t rateWindowStart;
 extern uint32_t sweepsInWindow;
-extern TFT_eSprite wfSprite;
+extern uint16_t wfBuffer[WF_W * WF_H];   // waterfall history, ~22 KB
 extern bool wfReady;
 
 // ---------------- Internal functions ----------------
@@ -132,6 +139,6 @@ void switchView();
 void pollButton(Button& b);
 void resetButton(Button& b);
 void runSweep();
-void introAnimation(TFT_eSPI& tft);
+void introAnimation(Adafruit_ST7735& tft);
 
 #endif

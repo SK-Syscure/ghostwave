@@ -2,12 +2,11 @@
 
 #include "Menu.h"
 #include "rfscanner/RFScanner.h"
-#include "BLEjammer.h"
 
 enum Mode
 {
     MODE_RF_SCANNER = 0,
-    MODE_BLE_MODE
+    // MODE_SUBGHZ and MODE_IR to be added later
 };
 
 Mode selectedMode;
@@ -26,10 +25,6 @@ void setup()
     {
         rfScannerSetup();
     }
-    else if (selectedMode == MODE_BLE_MODE)
-    {
-        bleJammerSetup();
-    }
 }
 
 void loop()
@@ -44,27 +39,6 @@ void loop()
             if (selectedMode == MODE_RF_SCANNER)
             {
                 rfScannerSetup();
-            }
-            else if (selectedMode == MODE_BLE_MODE)
-            {
-                bleJammerSetup();
-            }
-        }
-    }
-    else if (selectedMode == MODE_BLE_MODE)
-    {
-        if (bleJammerLoop())
-        {
-            menuSetup();
-            selectedMode = static_cast<Mode>(menuSelect());
-
-            if (selectedMode == MODE_RF_SCANNER)
-            {
-                rfScannerSetup();
-            }
-            else if (selectedMode == MODE_BLE_MODE)
-            {
-                bleJammerSetup();
             }
         }
     }

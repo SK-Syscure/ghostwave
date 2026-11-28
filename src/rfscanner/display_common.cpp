@@ -46,15 +46,15 @@ uint16_t activityColor(float activity)
         b = 0;
     }
 
-    return tft.color565(r, g, b);
+    return ((uint16_t)(r & 0xF8) << 8) | ((uint16_t)(g & 0xFC) << 3) | (b >> 3);
 }
 
 // Draws the "BARS" or "WATERFALL" label in the top-left corner.
 void drawModeLabel()
 {
-    tft.fillRect(TITLE_X - 1, STATUS_Y - 1, 80, 9, TFT_WHITE);
+    tft.fillRect(TITLE_X - 1, STATUS_Y - 1, 80, 9, ST77XX_WHITE);
     tft.setTextSize(1);
-    tft.setTextColor(TFT_BLACK, TFT_WHITE);
+    tft.setTextColor(ST77XX_BLACK, ST77XX_WHITE);
     tft.setCursor(TITLE_X, TITLE_Y);
     tft.print(viewMode == VIEW_BARS ? "BARS" : "WATERFALL");
 }
@@ -69,11 +69,11 @@ void drawWifiMarkers()
         int x1 = clampInt(c - WIFI_HALF_W, GRAPH_LEFT, GRAPH_LEFT + NUM_CHANNELS - 1);
         int x2 = clampInt(c + WIFI_HALF_W, GRAPH_LEFT, GRAPH_LEFT + NUM_CHANNELS - 1);
 
-        tft.drawFastHLine(x1, WIFI_LINE_Y, x2 - x1 + 1, TFT_BLACK);
-        tft.drawFastVLine(x1, WIFI_LINE_Y, 2, TFT_BLACK);
-        tft.drawFastVLine(x2, WIFI_LINE_Y, 2, TFT_BLACK);
+        tft.drawFastHLine(x1, WIFI_LINE_Y, x2 - x1 + 1, ST77XX_BLACK);
+        tft.drawFastVLine(x1, WIFI_LINE_Y, 2, ST77XX_BLACK);
+        tft.drawFastVLine(x2, WIFI_LINE_Y, 2, ST77XX_BLACK);
 
-        tft.setTextColor(TFT_BLACK, TFT_WHITE);
+        tft.setTextColor(ST77XX_BLACK, ST77XX_WHITE);
         tft.setCursor(c - glyphsWidth(WIFI_LABELS[i]) / 2, WIFI_TEXT_Y);
         tft.print(WIFI_LABELS[i]);
     }
@@ -83,9 +83,9 @@ void drawWifiMarkers()
 // its own dashed gridlines per column so partial updates stay cheap.
 void drawFrameOnly()
 {
-    tft.fillScreen(TFT_WHITE);
+    tft.fillScreen(ST77XX_WHITE);
     drawModeLabel();
-    tft.drawRect(FRAME_LEFT, GRAPH_TOP, 128, GRAPH_BOTTOM - GRAPH_TOP + 1, TFT_BLACK);
+    tft.drawRect(FRAME_LEFT, GRAPH_TOP, 128, GRAPH_BOTTOM - GRAPH_TOP + 1, ST77XX_BLACK);
     drawWifiMarkers();
 }
 
@@ -101,9 +101,9 @@ void updateStatus()
     strcpy(prevStatus, buf);
 
     int x = STATUS_RIGHT - glyphsWidth(buf);
-    tft.fillRect(90, STATUS_Y - 1, STATUS_RIGHT - 90 + 1, 9, TFT_WHITE);
+    tft.fillRect(90, STATUS_Y - 1, STATUS_RIGHT - 90 + 1, 9, ST77XX_WHITE);
     tft.setTextSize(1);
-    tft.setTextColor(TFT_BLACK, TFT_WHITE);
+    tft.setTextColor(ST77XX_BLACK, ST77XX_WHITE);
     tft.setCursor(x, STATUS_Y);
     tft.print(buf);
 }
@@ -120,7 +120,7 @@ void drawCursor(int ch)
     }
 
     tft.fillTriangle(x - 3, CURSOR_TRI_BASE, x + 3, CURSOR_TRI_BASE,
-                     x, CURSOR_TRI_TOP, TFT_BLACK);
+                     x, CURSOR_TRI_TOP, ST77XX_BLACK);
 }
 
 // Erases the cursor. In waterfall mode the history sprite is re-pushed to
@@ -130,7 +130,7 @@ void eraseCursor(int ch)
     int x = GRAPH_LEFT + ch;
 
     // Clear the triangle above the frame
-    tft.fillRect(x - 4, CURSOR_TRI_TOP, 9, CURSOR_TRI_BASE - CURSOR_TRI_TOP + 1, TFT_WHITE);
+    tft.fillRect(x - 4, CURSOR_TRI_TOP, 9, CURSOR_TRI_BASE - CURSOR_TRI_TOP + 1, ST77XX_WHITE);
 
     if (viewMode == VIEW_WATERFALL)
     {
@@ -153,9 +153,9 @@ void drawReadout()
     snprintf(buf, sizeof(buf), "CH%d %dMHz %d%% pk%d%%",
              cursorCh, 2400 + cursorCh, pc, pp);
 
-    tft.fillRect(0, READOUT_STRIP_TOP, 160, 10, TFT_WHITE);
+    tft.fillRect(0, READOUT_STRIP_TOP, 160, 10, ST77XX_WHITE);
     tft.setTextSize(1);
-    tft.setTextColor(TFT_BLACK, TFT_WHITE);
+    tft.setTextColor(ST77XX_BLACK, ST77XX_WHITE);
     tft.setCursor(GRAPH_LEFT, READOUT_Y);
     tft.print(buf);
 }
@@ -163,5 +163,5 @@ void drawReadout()
 // Clears the bottom readout strip back to white.
 void clearReadout()
 {
-    tft.fillRect(0, READOUT_STRIP_TOP, 160, 10, TFT_WHITE);
+    tft.fillRect(0, READOUT_STRIP_TOP, 160, 10, ST77XX_WHITE);
 }
