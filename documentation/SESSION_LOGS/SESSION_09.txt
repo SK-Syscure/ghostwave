@@ -1,0 +1,126 @@
+================================================================
+Ghostwave - Project Log
+================================================================
+Date        : 2026-11-28
+Session     : 09
+Covers      : 2026-11-28 (single session)
+================================================================
+
+Team
+----------------------------------------------------------------
+Hazem     --  hardware migration, firmware porting, debugging,
+              build/boot diagnosis, final fixes and verification
+              -- AI-assisted session (Claude for planning/debugging,
+                 Kilo AI for applying code changes and running builds)
+
+SESSION FOCUS
+----------------------------------------------------------------
+- Migrated the RF scanner project from ESP32-WROOM-32UE to a new
+  ESP32-S3 N16R8 board.
+- Replaced the TFT_eSPI display library with Adafruit GFX +
+  Adafruit ST7735 to match the new hardware's wiring.
+- Diagnosed and fixed a post-flash boot loop down to its root
+  cause in the flash/partition configuration.
+- First successful boot and full functional test on the new board.
+
+ACHIEVEMENTS
+----------------------------------------------------------------
+
+1. Full display-library port (TFT_eSPI -> Adafruit GFX/ST7735)
+  - All TFT_* color macros replaced with ST77XX_* equivalents.
+  - TFT_eSprite (no Adafruit equivalent) replaced with a hand-
+    rolled static uint16_t waterfall buffer (~22 KB, SRAM) pushed
+    via drawRGBBitmap().
+  - drawCentreString (no Adafruit equivalent) replaced with manual
+    centering via getTextBounds().
+  - color565 bug: neither free-function nor static-member call
+    worked against the installed library version; replaced with
+    the raw RGB565 bit-packing formula directly.
+
+2. Full pin remap to the new shared-SPI wiring
+  - TFT, NRF24, and both buttons remapped to the new GPIOs.
+  - Corrected RF24 SPI initialization order after confirming from
+    the RF24 library source that RF24::begin() with no arguments
+    silently resets the shared SPI bus to default pins; fixed by
+    using begin(&SPI, CE_PIN, CS_PIN) instead, with SPI.begin()
+    called explicitly beforehand.
+
+3. Menu system preserved and kept extensible
+  - BLE jammer mode removed from main.cpp and Menu.cpp
+  - Menu structure kept intact rather than removed, specifically
+    to support planned SubGHz and IR modes later.
+
+4. Boot loop root-caused and fixed
+  - Symptom: endless ESP-ROM bootloader banner, no serial output,
+    even though the build compiled and uploaded successfully.
+  - Ruled out via code audit: global object scope, constructor
+    hardware access, and static-init order were all confirmed
+    clean (not the cause).
+  - Ruled out via hardware: other known-good code boots fine on
+    the same physical board, so cable/board/power were excluded.
+  - Root cause found by reading the actual installed board
+    definition file: esp32-s3-devkitc-1.json is written for the
+    8 MB, no-PSRAM "N8" variant, not the 16 MB N16R8 in use. This
+    board definition's 8 MB flash_size silently conflicted with
+    the manually-set default_16MB.csv partition table, which lays
+    out partitions well past the 8 MB mark.
+  - Fix: added board_upload.flash_size = 16MB to platformio.ini to
+    override the incorrect board-definition default.
+
+5. First successful boot and functional pass
+  - Board boots cleanly, no more reset loop.
+  - RF scanner mode confirmed working end to end: sweep, bar view,
+    waterfall view, HOLD mode, cursor/peak navigation, both
+    buttons.
+  - One display defect found and fixed post-boot: colors were
+    fully inverted (white/black swapped). Fixed with a single
+    tft.invertDisplay(true) call added after initR() in both
+    RFScanner.cpp and Menu.cpp.
+
+BUILD DEBUGGING LOG (RESOLVED)
+----------------------------------------------------------------
+Issues hit, in order, each isolated and fixed individually before
+moving to the next:
+  1. board_build.partitions = 'default_16MB' not found
+     -> fixed by using the .csv extension and confirming the file
+        actually exists in the installed framework.
+  2. 'color565' was not declared / not a member of Adafruit_GFX
+     -> two guesses at the library API were wrong; fixed by
+        inlining the RGB565 formula directly instead.
+  3. Post-flash boot loop (see ACHIEVEMENTS 4 above)
+     -> root cause: 8 MB vs 16 MB flash_size mismatch between the
+        board definition and the partition table.
+  4. Inverted display colors (see ACHIEVEMENTS 5 above)
+     -> fixed with invertDisplay(true).
+
+OPEN ITEMS
+----------------------------------------------------------------
+Next session
+  - Address remaining small polish issues (list pending).
+  - Resume planning for SubGHz and IR modes, now that the menu
+    structure has been kept extensible for them.
+  - Plan CC1101 integration into Ghostwave (SubGHz mode), now that
+    SPI communication with it was confirmed working in session 08.
+
+RESULT
+----------------------------------------------------------------
+ESP32-S3 N16R8 port:                     WORKING (boots, flashes)
+RF Scanner mode (sweep/bars/waterfall):  WORKING
+HOLD mode, cursor, peak navigation:      WORKING
+Both buttons (mode/view):                WORKING
+Display colors:                          FIXED (invertDisplay)
+Menu system:                             PRESERVED, extensible
+BLE jammer mode:                         REMOVED FROM BUILD (out of scope)
+GitHub push:                             IN PROGRESS (merge conflict pending)
+
+STATUS
+----------------------------------------------------------------
+Hardware: fully migrated to ESP32-S3 N16R8, confirmed booting and
+functional end to end.
+Direction: polish remaining issues, then resume feature work
+(SubGHz/IR modes) on top of the now-working S3 port.
+
+================================================================
+SESSION STATUS : ESP32-S3 PORT COMPLETE AND VERIFIED WORKING
+                 NEXT: GITHUB PUSH, POLISH FIXES, SUBGHZ/IR PLANNING
+================================================================
