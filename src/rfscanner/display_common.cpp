@@ -23,6 +23,8 @@ int glyphsWidth(const char* s)
 // 0.0-0.5 goes cyan to green, 0.5-1.0 goes green to red.
 uint16_t activityColor(float activity)
 {
+    activity = 1.0f - activity;
+
     uint8_t r;
     uint8_t g;
     uint8_t b;
